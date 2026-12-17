@@ -81,11 +81,3 @@ npuzzle/cli.py         linha de comando
 npuzzle/web.py         API FastAPI
 npuzzle/static/        interface, sem framework nem etapa de build
 ```
-
-## Publicar no Render
-
-O `render.yaml` já descreve o serviço: no painel, escolha New > Blueprint e
-aponte para este repositório. No plano grátis, o servidor dorme após 15 minutos
-sem visitas e leva cerca de um minuto para acordar.
-
-A fonte Rubik é distribuída sob a SIL Open Font License.
