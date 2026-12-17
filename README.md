@@ -1,5 +1,8 @@
 # N-Puzzle: monte o caracol antes da IA
 
+**[Jogar agora](https://n-puzzle-wf28.onrender.com/)** (a primeira visita pode levar cerca de um minuto,
+enquanto o servidor acorda)
+
 Um jogo de deslizar peças em que você corre contra uma busca A\* escrita em
 Python puro. Depois do duelo, um raio-X mostra cinco buscas resolvendo o mesmo
 tabuleiro, para comparar quanto cada uma precisa explorar.
