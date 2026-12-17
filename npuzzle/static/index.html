@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>N-Puzzle: monte o caracol antes da IA</title>
+  <meta name="description" content="Jogue N-puzzle contra uma busca A* escrita em Python e veja por dentro como ela pensa.">
+  <meta name="theme-color" content="#dce6f2">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/rubik.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main>
+    <section id="duel" aria-labelledby="duel-title">
+      <header class="intro">
+        <div>
+          <h1 id="duel-title">Monte o caracol antes da IA</h1>
+          <p>Deslize as peças até a faixa formar uma espiral contínua, do 1 até o espaço vazio. Clique em uma peça ou use as setas do teclado.</p>
+        </div>
+        <figure class="goal">
+          <div id="goal" class="board player"></div>
+          <figcaption>Objetivo</figcaption>
+        </figure>
+      </header>
+
+      <form id="setup" class="controls">
+        <label>Tabuleiro
+          <select name="size"><option value="3">3 × 3</option><option value="4">4 × 4</option></select>
+        </label>
+        <label>IA
+          <select name="level"><option value="easy">Fácil</option><option value="medium">Médio</option><option value="hard">Difícil</option></select>
+        </label>
+        <button type="submit">Novo duelo</button>
+      </form>
+
+      <p id="status" class="status" role="status">Sorteando um tabuleiro…</p>
+
+      <div class="arena">
+        <article>
+          <h2>Você <span id="player-count" class="count"></span></h2>
+          <div id="player" class="board player"></div>
+        </article>
+        <article>
+          <h2>IA <span id="ai-count" class="count"></span></h2>
+          <div id="ai" class="board ai"></div>
+          <p id="ai-about" class="note"></p>
+        </article>
+      </div>
+    </section>
+
+    <section id="xray" aria-labelledby="xray-title">
+      <h2 id="xray-title">Como a IA pensa</h2>
+      <p class="lead">Cinco buscas tentam resolver o mesmo tabuleiro do duelo, examinando posições no mesmo ritmo. As que têm um palpite melhor da distância até o fim desperdiçam menos.</p>
+
+      <div class="controls">
+        <button id="xray-load" type="button">Analisar o tabuleiro do duelo</button>
+        <button id="xray-play" type="button" class="quiet" disabled>Repetir</button>
+        <label class="scrub"><span>Posições examinadas por busca: <output id="xray-count">0</output></span>
+          <input id="xray-scrub" type="range" min="0" value="0" disabled>
+        </label>
+      </div>
+      <p id="xray-status" class="status" role="status"></p>
+
+      <div class="panels">
+        <div class="reading">
+          <div id="xray-board" class="board ai"></div>
+          <div>
+            <h3>Como ler</h3>
+            <p>Para a direita, mais movimentos feitos. Para baixo, mais perto da solução. Quanto mais escuro, mais posições a IA examinou ali.</p>
+            <div class="scale" aria-hidden="true"><span>1</span><i></i><span id="scale-max"></span></div>
+            <p class="path-key"><i aria-hidden="true"></i>Caminho encontrado</p>
+          </div>
+        </div>
+        <div id="panels"></div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <caption>Resultado de cada busca</caption>
+          <thead><tr><th scope="col">Busca</th><th scope="col">Posições examinadas</th><th scope="col">Máximo na memória</th><th scope="col">Movimentos</th></tr></thead>
+          <tbody id="results"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="about" aria-labelledby="about-title">
+      <h2 id="about-title">Por baixo das peças</h2>
+      <div class="prose">
+        <p>A IA não aprende com partidas anteriores. Ela é uma busca, escrita em Python puro: parte do tabuleiro embaralhado, testa movimentos e guarda as posições que encontra até chegar ao caracol. O que muda entre os níveis é como ela escolhe a próxima posição a examinar.</p>
+
+        <h3>O que é o A*</h3>
+        <p>O A* (lê-se “A estrela”) é um algoritmo que procura o caminho mais curto entre dois pontos. É usado em mapas e jogos, e aqui cada “lugar” do mapa é uma arrumação das peças. Para cada posição, ele soma dois números:</p>
+        <ul>
+          <li><strong>g</strong>: quantos movimentos já foram feitos para chegar ali.</li>
+          <li><strong>h</strong>: um palpite de quantos ainda faltam. Esse palpite se chama heurística.</li>
+        </ul>
+        <p>A cada passo, o A* examina a posição com a menor soma <strong>f = g + h</strong>, descobre as vizinhas dela e repete. Se o palpite nunca for maior que o número real de movimentos, a solução encontrada é garantidamente a mais curta. É assim que a IA joga no difícil.</p>
+
+        <h3>Como funciona a distância Manhattan</h3>
+        <p>É uma das formas de calcular o palpite h. Para cada peça, conte quantas casas ela precisa andar na horizontal e na vertical até o seu destino, como se não houvesse outras peças no caminho. Depois, some tudo.</p>
+        <figure class="example">
+          <svg viewBox="0 0 300 300" role="img" aria-label="A peça 5 está no canto superior esquerdo. O destino é o canto inferior direito: 2 casas para a direita e 2 para baixo.">
+            <rect width="300" height="300" rx="15" fill="#17204d"/>
+            <g fill="#2a3568"><rect x="106" y="12" width="88" height="88" rx="12"/><rect x="200" y="12" width="88" height="88" rx="12"/><rect x="12" y="106" width="88" height="88" rx="12"/><rect x="106" y="106" width="88" height="88" rx="12"/><rect x="200" y="106" width="88" height="88" rx="12"/><rect x="12" y="200" width="88" height="88" rx="12"/><rect x="106" y="200" width="88" height="88" rx="12"/></g>
+            <rect x="202" y="202" width="84" height="84" rx="11" fill="none" stroke="#ffc42e" stroke-width="4" stroke-dasharray="9 7"/>
+            <path d="M104 56H244V222M232 208l12 14 12-14" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="12" y="12" width="88" height="88" rx="12" fill="#ffc42e"/>
+            <text x="56" y="71">5</text>
+          </svg>
+          <figcaption>A peça 5 precisa andar 2 casas para a direita e 2 para baixo. A distância Manhattan dela é 2 + 2 = 4.</figcaption>
+        </figure>
+        <p>O nome vem das ruas de Manhattan, em Nova York: como elas formam uma grade, não dá para cortar caminho na diagonal. O palpite nunca exagera, porque cada movimento leva uma única peça a uma casa vizinha. Na prática costuma faltar mais, já que as peças atrapalham umas às outras.</p>
+
+        <h3>O que é uma busca gulosa</h3>
+        <p>Gulosa é a busca que sempre pega o que parece melhor agora, sem pensar no custo total. Ela ignora g, os movimentos já feitos, e escolhe só pelo menor h. Veja a diferença quando há duas posições para examinar:</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Posição</th><th scope="col">Já feitos (g)</th><th scope="col">Palpite (h)</th><th scope="col">Soma (f)</th><th scope="col">Quem escolhe</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Primeira</th><td>4</td><td>8</td><td>12</td><td>A*</td></tr>
+              <tr><th scope="row">Segunda</th><td>12</td><td>6</td><td>18</td><td>Gulosa</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>A gulosa vai para a segunda porque 6 é menor que 8, mesmo sendo um caminho bem mais longo. Por isso ela costuma achar uma solução depressa, mas cheia de voltas. É assim que a IA joga no fácil.</p>
+
+        <h3>Os outros palpites</h3>
+        <p>O gráfico acima também compara duas outras heurísticas, que nunca exageram:</p>
+        <dl>
+          <dt>Peças fora do lugar</dt><dd>Só conta quantas peças estão na casa errada. É mais simples que a Manhattan, e por isso o A* examina mais posições.</dd>
+          <dt>Conflito linear</dt><dd>Começa pela Manhattan e soma 2 quando duas peças estão na linha certa, mas em ordem trocada: uma delas terá de sair e voltar.</dd>
+        </dl>
+        <p><a href="https://github.com/gabrielbastossobral/N_Puzzle">Ver o código no GitHub</a></p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
