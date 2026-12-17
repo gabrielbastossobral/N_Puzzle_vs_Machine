@@ -1,5 +1,5 @@
+import { setupCompare } from "./compare.js";
 import { setupDuel } from "./duel.js";
-import { setupXray } from "./xray.js";
 
-await setupDuel();
-setupXray();
+setupCompare();
+setupDuel();

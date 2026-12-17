@@ -4,7 +4,7 @@
 enquanto o servidor acorda)
 
 Um jogo de deslizar peças em que você corre contra uma busca A\* escrita em
-Python puro. Depois do duelo, um raio-X mostra cinco buscas resolvendo o mesmo
+Python puro. Abaixo do duelo, uma tabela mostra cinco buscas resolvendo o mesmo
 tabuleiro, para comparar quanto cada uma precisa explorar.
 
 Aqui, "IA" é busca heurística clássica, não aprendizado de máquina.

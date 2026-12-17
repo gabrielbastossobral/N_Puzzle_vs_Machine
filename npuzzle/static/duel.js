@@ -50,6 +50,7 @@ export async function newDuel() {
   $("ai-about").textContent = ABOUT[level];
   $("status").textContent = "A IA começa junto com o seu primeiro movimento.";
   showCounts();
+  document.dispatchEvent(new Event("newduel"));
 }
 
 function stop() {
@@ -104,7 +105,7 @@ function showResult() {
       ? `Você usou ${plural(game.moves)}, o mínimo possível.`
       : `Você usou ${plural(game.moves)}, a IA precisa de ${aiTotal} e o mínimo possível é ${game.optimal}.`;
   const link = document.createElement("a");
-  link.href = "#xray";
+  link.href = "#compare";
   link.textContent = "Veja como a IA pensou";
   $("status").replaceChildren(`${headline} ${quality} `, link);
 }

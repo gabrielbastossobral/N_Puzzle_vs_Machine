@@ -1,11 +1,10 @@
-"""API do duelo e do raio-X, e os arquivos da página.
+"""API do duelo e da comparação de buscas, e os arquivos da página.
 
 Toda busca feita aqui tem limite de estados: o servidor é pequeno e qualquer
 visitante pode pedir uma. Não há sessão; cada resposta se basta.
 """
 
 import random
-from bisect import bisect_left
 from collections.abc import Iterator
 from contextlib import contextmanager
 from functools import lru_cache
@@ -30,7 +29,6 @@ from .search import Result, moved_tiles, search
 
 MAX_STATES = 40_000
 Level = Literal["easy", "medium", "hard"]
-Run = Literal["uniform", "misplaced", "manhattan", "linear", "greedy"]
 
 # nível: (estratégia, heurística, ms por movimento em 3x3, idem em 4x4)
 LEVELS: dict[Level, tuple[str, str, int, int]] = {
@@ -38,7 +36,7 @@ LEVELS: dict[Level, tuple[str, str, int, int]] = {
     "medium": ("weighted", "linear", 1800, 3000),
     "hard": ("astar", "linear", 1000, 1800),
 }
-RUNS: dict[Run, tuple[str, str]] = {
+RUNS: dict[str, tuple[str, str]] = {
     "uniform": ("uniform", "manhattan"),
     "misplaced": ("astar", "misplaced"),
     "manhattan": ("astar", "manhattan"),
@@ -101,56 +99,25 @@ def duel(size: Annotated[int, Query(ge=3, le=4)] = 3, level: Level = "easy") -> 
     }
 
 
-def frame_bounds() -> list[int]:
-    """Quadros em progressão geométrica: 1, 2, 3... 40 mil.
-
-    São iguais para todas as buscas, então no mesmo quadro todas examinaram
-    a mesma quantidade de tabuleiros (ou já terminaram).
-    """
-    bounds = [1]
-    while bounds[-1] < MAX_STATES:
-        bounds.append(min(MAX_STATES, max(bounds[-1] + 1, int(bounds[-1] * 1.12))))
-    return bounds
-
-
-BOUNDS = frame_bounds()
-
-
 @lru_cache(maxsize=128)
-def trace(board: State, size: int, run: Run) -> dict:
-    """Refaz a busca anotando onde cada estado examinado cai no gráfico.
-
-    Eixos: g (movimentos desde o início) e distância Manhattan até o fim. A
-    medida vertical é a mesma em todas as buscas, para serem comparáveis.
-    """
-    strategy, name = RUNS[run]
-    ruler = heuristic("manhattan", size)
-    frames: list[dict[tuple[int, int], int]] = []
-    count = 0
-
-    def record(state: State, g: int) -> None:
-        nonlocal count
-        count += 1
-        index = bisect_left(BOUNDS, count)
-        while len(frames) <= index:
-            frames.append({})
-        cell = (g, ruler.full(state))
-        frames[index][cell] = frames[index].get(cell, 0) + 1
-
-    result = search(board, size, heuristic(name, size), strategy, MAX_STATES, record)
-    return {
-        "solved": result.solved,
-        "selected": result.selected,
-        "maxStates": result.max_states,
-        "moves": result.moves if result.solved else None,
-        "path": [[g, ruler.full(state)] for g, state in enumerate(result.path)],
-        "frames": [[[g, h, n] for (g, h), n in frame.items()] for frame in frames],
-        "bounds": BOUNDS,
-    }
+def compare(board: State, size: int) -> list[dict]:
+    """Roda cada busca no mesmo tabuleiro e devolve os números de cada uma."""
+    rows = []
+    for run, (strategy, name) in RUNS.items():
+        result = search(board, size, heuristic(name, size), strategy, MAX_STATES)
+        rows.append(
+            {
+                "run": run,
+                "selected": result.selected,
+                "maxStates": result.max_states,
+                "moves": result.moves if result.solved else None,
+            }
+        )
+    return rows
 
 
-@app.get("/api/trace")
-def trace_endpoint(board: Annotated[str, Query(max_length=60)], run: Run) -> dict:
+@app.get("/api/compare")
+def compare_endpoint(board: Annotated[str, Query(max_length=60)]) -> list[dict]:
     """`board` são os números separados por vírgula, linha a linha."""
     try:
         values = [int(value) for value in board.split(",")]
@@ -158,7 +125,7 @@ def trace_endpoint(board: Annotated[str, Query(max_length=60)], run: Run) -> dic
         raise HTTPException(422, "Tabuleiro inválido: use números separados por vírgula.") from None
     size = {9: 3, 16: 4}.get(len(values))
     if size is None:
-        raise HTTPException(422, "O raio-X aceita tabuleiros 3x3 e 4x4.")
+        raise HTTPException(422, "A comparação aceita tabuleiros 3x3 e 4x4.")
     try:
         state = make_state(values, size)
     except PuzzleError as error:
@@ -166,7 +133,7 @@ def trace_endpoint(board: Annotated[str, Query(max_length=60)], run: Run) -> dic
     if not is_solvable(state, size):
         raise HTTPException(422, "Este tabuleiro não tem solução.")
     with search_slot():
-        return trace(state, size, run)
+        return compare(state, size)
 
 
 app.mount("/", StaticFiles(directory=Path(__file__).parent / "static", html=True))

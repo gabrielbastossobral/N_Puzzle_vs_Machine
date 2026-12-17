@@ -1,7 +1,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from npuzzle.web import BOUNDS, RUNS, app
+from npuzzle.web import RUNS, app
 
 client = TestClient(app)
 BOARD = "3,2,6,1,4,0,8,7,5"
@@ -22,23 +22,21 @@ def test_duel_ai_moves_solve_the_board(size, level):
         assert len(data["ai"]["moves"]) == data["optimal"]
 
 
-@pytest.mark.parametrize("run", RUNS)
-def test_trace_frames_account_for_every_state(run):
-    data = client.get("/api/trace", params={"board": BOARD, "run": run}).json()
-    assert data["solved"]
-    sizes = [sum(n for _, _, n in frame) for frame in data["frames"]]
-    assert sum(sizes) == data["selected"]
-    for last in range(len(sizes) - 1):
-        assert sum(sizes[: last + 1]) == BOUNDS[last]
-    assert data["path"][-1] == [data["moves"], 0]
+def test_compare_reports_every_search():
+    rows = client.get("/api/compare", params={"board": BOARD}).json()
+    assert [row["run"] for row in rows] == list(RUNS)
+    moves = {row["run"]: row["moves"] for row in rows}
+    assert moves["misplaced"] == moves["manhattan"] == moves["linear"] == 15
+    assert moves["greedy"] >= 15
+    assert all(0 < row["selected"] <= row["maxStates"] for row in rows)
 
 
 @pytest.mark.parametrize(
     "board",
     ["", "a,b", "1,2,3", "1,2,3,4,5,6,7,8,8", "2,1,3,8,0,4,7,6,5", "1,2,3,8,0,4,7,6,-5"],
 )
-def test_trace_rejects_bad_boards(board):
-    response = client.get("/api/trace", params={"board": board, "run": "linear"})
+def test_compare_rejects_bad_boards(board):
+    response = client.get("/api/compare", params={"board": board})
     assert response.status_code == 422
     assert isinstance(response.json()["detail"], str)
 

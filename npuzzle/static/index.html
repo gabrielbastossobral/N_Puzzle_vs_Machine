@@ -50,31 +50,10 @@
       </div>
     </section>
 
-    <section id="xray" aria-labelledby="xray-title">
-      <h2 id="xray-title">Como a IA pensa</h2>
-      <p class="lead">Cinco buscas tentam resolver o mesmo tabuleiro do duelo, examinando posições no mesmo ritmo. As que têm um palpite melhor da distância até o fim desperdiçam menos.</p>
-
-      <div class="controls">
-        <button id="xray-load" type="button">Analisar o tabuleiro do duelo</button>
-        <button id="xray-play" type="button" class="quiet" disabled>Repetir</button>
-        <label class="scrub"><span>Posições examinadas por busca: <output id="xray-count">0</output></span>
-          <input id="xray-scrub" type="range" min="0" value="0" disabled>
-        </label>
-      </div>
-      <p id="xray-status" class="status" role="status"></p>
-
-      <div class="panels">
-        <div class="reading">
-          <div id="xray-board" class="board ai"></div>
-          <div>
-            <h3>Como ler</h3>
-            <p>Para a direita, mais movimentos feitos. Para baixo, mais perto da solução. Quanto mais escuro, mais posições a IA examinou ali.</p>
-            <div class="scale" aria-hidden="true"><span>1</span><i></i><span id="scale-max"></span></div>
-            <p class="path-key"><i aria-hidden="true"></i>Caminho encontrado</p>
-          </div>
-        </div>
-        <div id="panels"></div>
-      </div>
+    <section id="compare" aria-labelledby="compare-title">
+      <h2 id="compare-title">Como a IA pensa</h2>
+      <p class="lead">Cinco buscas resolvem o mesmo tabuleiro do duelo. Quanto melhor o palpite da distância até o fim, menos posições precisam ser examinadas. Cada busca desiste ao guardar 40 mil posições na memória.</p>
+      <p id="compare-status" class="status" role="status"></p>
 
       <div class="table-wrap">
         <table>
@@ -127,12 +106,12 @@
         <p>A gulosa vai para a segunda porque 6 é menor que 8, mesmo sendo um caminho bem mais longo. Por isso ela costuma achar uma solução depressa, mas cheia de voltas. É assim que a IA joga no fácil.</p>
 
         <h3>Os outros palpites</h3>
-        <p>O gráfico acima também compara duas outras heurísticas, que nunca exageram:</p>
+        <p>A tabela acima também compara duas outras heurísticas, que nunca exageram:</p>
         <dl>
           <dt>Peças fora do lugar</dt><dd>Só conta quantas peças estão na casa errada. É mais simples que a Manhattan, e por isso o A* examina mais posições.</dd>
           <dt>Conflito linear</dt><dd>Começa pela Manhattan e soma 2 quando duas peças estão na linha certa, mas em ordem trocada: uma delas terá de sair e voltar.</dd>
         </dl>
-        <p><a href="https://github.com/gabrielbastossobral/N_Puzzle">Ver o código no GitHub</a></p>
+        <p><a href="https://github.com/gabrielbastossobral/N_Puzzle_vs_Machine">Ver o código no GitHub</a></p>
       </div>
     </section>
   </main>

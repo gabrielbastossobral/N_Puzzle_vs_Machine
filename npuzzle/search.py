@@ -8,7 +8,6 @@ Todas ordenam a fronteira por  f = peso_g * g + peso_h * h :
     gulosa          f = h          rápida, sem garantia de qualidade
 """
 
-from collections.abc import Callable
 from dataclasses import dataclass, field
 from heapq import heappop, heappush
 
@@ -41,13 +40,11 @@ def search(
     heuristic: TileSum,
     strategy: str = "astar",
     max_states: int | None = None,
-    on_select: Callable[[State, int], None] | None = None,
 ) -> Result:
     """Procura um caminho de `start` até o caracol.
 
     `max_states` limita os estados na memória; ao atingi-lo, a busca devolve
-    `solved=False`. `on_select(estado, g)` é chamado a cada estado
-    selecionado, e é por ele que o raio-X acompanha a busca.
+    `solved=False`.
     """
     g_weight, h_weight = STRATEGIES[strategy]
     goal = goal_state(size)
@@ -70,8 +67,6 @@ def search(
         if state in closed or g > cost[state]:
             continue
         selected += 1
-        if on_select:
-            on_select(state, g)
         if state == goal:
             return Result(True, selected, len(cost), _rebuild(parent, state))
         closed.add(state)
