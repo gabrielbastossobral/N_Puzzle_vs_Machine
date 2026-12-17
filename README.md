@@ -39,10 +39,10 @@ make run ARGS="-s 5 -a greedy --seed 1 --quiet"
 ## Como funciona
 
 As quatro estratégias são o mesmo algoritmo com pesos diferentes em
-`f = peso_g · g + peso_h · h`, em que `g` são os movimentos feitos e `h` é a
-estimativa do que falta.
+`f = peso_g · g + peso_h · h`, em que `g` são os movimentos feitos, `h` é a
+estimativa do que falta e `f` é a estimativa total.
 
-| Estratégia | f | Garantia |
+| Estratégia | Equação | Garantia |
 |---|---|---|
 | `uniform` | g | caminho mínimo, explorando às cegas |
 | `astar` | g + h | caminho mínimo |
