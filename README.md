@@ -1,6 +1,6 @@
 # N-Puzzle: monte o caracol antes da IA
 
-**[Jogar agora](https://n-puzzle-wf28.onrender.com/)** (a primeira visita pode levar cerca de um minuto,
+**[Jogar agora](https://n-puzzle-r9ma.onrender.com/)** (a primeira visita pode levar cerca de um minuto,
 enquanto o servidor acorda)
 
 Um jogo de deslizar peças em que você corre contra uma busca A\* escrita em
