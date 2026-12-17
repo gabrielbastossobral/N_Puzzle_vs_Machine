@@ -46,7 +46,7 @@ RUNS: dict[Run, tuple[str, str]] = {
     "greedy": ("greedy", "manhattan"),
 }
 
-app = FastAPI(title="N-Puzzle", description="Jogue contra uma busca A*.")
+app = FastAPI(title="N-Puzzle-vs-IA", description="Jogue contra uma busca A*.")
 _slots = BoundedSemaphore(2)
 
 
