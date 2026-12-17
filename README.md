@@ -85,4 +85,5 @@ npuzzle/web.py         API FastAPI
 npuzzle/static/        interface, sem framework nem etapa de build
 ```
 
+
 A fonte Rubik é distribuída sob a SIL Open Font License.
