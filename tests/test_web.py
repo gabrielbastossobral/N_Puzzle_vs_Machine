@@ -1,7 +1,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from npuzzle.web import RUNS, app
+from npuzzle.web.api import RUNS, app
 
 client = TestClient(app)
 BOARD = "3,2,6,1,4,0,8,7,5"
