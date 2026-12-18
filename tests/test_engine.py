@@ -3,7 +3,7 @@ from collections import deque
 
 import pytest
 
-from npuzzle.board import (
+from npuzzle.engine.board import (
     PuzzleError,
     goal_state,
     is_solvable,
@@ -12,9 +12,8 @@ from npuzzle.board import (
     random_state,
     scramble,
 )
-from npuzzle.cli import main
-from npuzzle.heuristics import HEURISTICS
-from npuzzle.search import moved_tiles, search
+from npuzzle.engine.heuristics import HEURISTICS
+from npuzzle.engine.search import moved_tiles, search
 
 
 @pytest.fixture(scope="module")
@@ -139,12 +138,3 @@ def test_parse_subject_format():
 def test_parse_rejects_bad_input(text):
     with pytest.raises(PuzzleError):
         parse(text)
-
-
-def test_cli(tmp_path, capsys):
-    assert main(["examples/3-enunciado.txt"]) == 0
-    assert "Movimentos: 15" in capsys.readouterr().out
-    assert main(["examples/4-enunciado.txt"]) == 1
-    assert "não tem solução" in capsys.readouterr().out
-    assert main([str(tmp_path / "nada.txt")]) == 2
-    assert main(["--size", "1"]) == 2

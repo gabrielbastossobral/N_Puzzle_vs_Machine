@@ -6,9 +6,9 @@ import sys
 import time
 from pathlib import Path
 
-from .board import is_solvable, parse, random_state, render, scramble
-from .heuristics import HEURISTICS
-from .search import STRATEGIES, search
+from .engine.board import is_solvable, parse, random_state, render, scramble
+from .engine.heuristics import HEURISTICS
+from .engine.search import STRATEGIES, search
 
 
 def build_parser() -> argparse.ArgumentParser:

@@ -77,12 +77,18 @@ Na web, cada busca para em 40 mil estados.
 ## Estrutura
 
 ```
-npuzzle/board.py       tabuleiro, leitura de arquivo, geração, solubilidade
-npuzzle/heuristics.py  as três heurísticas
-npuzzle/search.py      a busca
-npuzzle/cli.py         linha de comando
-npuzzle/web.py         API FastAPI
-npuzzle/static/        interface, sem framework nem etapa de build
+npuzzle/
+  engine/              o algoritmo, sem terminal nem web
+    board.py           tabuleiro, leitura de arquivo, geração, solubilidade
+    heuristics.py      as três heurísticas
+    search.py          a busca
+  cli.py               linha de comando
+  web/
+    api.py             API FastAPI
+    static/            interface, sem framework nem etapa de build
+      css/  js/  fonts/
+tests/                 test_engine.py, test_cli.py, test_web.py
+examples/              tabuleiros no formato do enunciado
 ```
 
 

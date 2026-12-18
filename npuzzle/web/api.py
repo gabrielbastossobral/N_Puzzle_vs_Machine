@@ -15,7 +15,7 @@ from typing import Annotated, Literal
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.staticfiles import StaticFiles
 
-from .board import (
+from ..engine.board import (
     PuzzleError,
     State,
     goal_state,
@@ -24,8 +24,8 @@ from .board import (
     random_state,
     scramble,
 )
-from .heuristics import HEURISTICS, TileSum
-from .search import Result, moved_tiles, search
+from ..engine.heuristics import HEURISTICS, TileSum
+from ..engine.search import Result, moved_tiles, search
 
 MAX_STATES = 40_000
 Level = Literal["easy", "medium", "hard"]
